@@ -506,24 +506,28 @@ function initCredentialSecret(): { secret: string; salt: Buffer } {
   let credSecret = process.env.CRED_SECRET || '';
 
   // ──── Secret: auto-generate if not provided ────────────────
-  const secretFile = path.join(config.dataDir, '.cred-secret');
+  const secretFile = config.dataDir ? path.join(config.dataDir, '.cred-secret') : null;
   if (!credSecret) {
     // Try loading a previously auto-generated secret
-    try {
-      if (fs.existsSync(secretFile)) {
-        credSecret = fs.readFileSync(secretFile, 'utf-8').trim();
-      }
-    } catch (e) { console.debug('[DB] Could not read secret file:', String(e)); }
+    if (secretFile) {
+      try {
+        if (fs.existsSync(secretFile)) {
+          credSecret = fs.readFileSync(secretFile, 'utf-8').trim();
+        }
+      } catch (e) { console.debug('[DB] Could not read secret file:', String(e)); }
+    }
 
     // Still empty → generate and persist
     if (!credSecret) {
       credSecret = crypto.randomBytes(32).toString('hex');
-      try {
-        fs.mkdirSync(path.dirname(secretFile), { recursive: true });
-        fs.writeFileSync(secretFile, credSecret, 'utf-8');
-        console.log('🔑 Auto-generated CRED_SECRET (saved to .cred-secret)');
-      } catch (err) {
-        console.warn('⚠️  Could not persist auto-generated secret:', err);
+      if (secretFile) {
+        try {
+          fs.mkdirSync(path.dirname(secretFile), { recursive: true });
+          fs.writeFileSync(secretFile, credSecret, 'utf-8');
+          console.log('🔑 Auto-generated CRED_SECRET (saved to .cred-secret)');
+        } catch (err) {
+          console.warn('⚠️  Could not persist auto-generated secret:', err);
+        }
       }
     }
     console.warn('⚠️  CRED_SECRET not set in .env — using auto-generated value');
@@ -532,19 +536,21 @@ function initCredentialSecret(): { secret: string; salt: Buffer } {
 
   // ──── Salt: load or generate ───────────────────────────────
   let storedSalt: string | null = null;
+  const saltFile = config.dataDir ? path.join(config.dataDir, '.cred-salt') : null;
   try {
-    const saltFile = path.join(config.dataDir, '.cred-salt');
-    if (fs.existsSync(saltFile)) {
-      storedSalt = fs.readFileSync(saltFile, 'utf-8').trim();
-    } else {
-      const randomSalt = crypto.randomBytes(32).toString('hex');
-      try {
-        fs.mkdirSync(path.dirname(saltFile), { recursive: true });
-        fs.writeFileSync(saltFile, randomSalt, 'utf-8');
-      } catch (err) {
-        console.warn('⚠️  Could not store credential salt:', err);
+    if (saltFile) {
+      if (fs.existsSync(saltFile)) {
+        storedSalt = fs.readFileSync(saltFile, 'utf-8').trim();
+      } else {
+        const randomSalt = crypto.randomBytes(32).toString('hex');
+        try {
+          fs.mkdirSync(path.dirname(saltFile), { recursive: true });
+          fs.writeFileSync(saltFile, randomSalt, 'utf-8');
+        } catch (err) {
+          console.warn('⚠️  Could not store credential salt:', err);
+        }
+        storedSalt = randomSalt;
       }
-      storedSalt = randomSalt;
     }
   } catch (err) {
     console.warn('⚠️  Warning initializing credential salt:', err);

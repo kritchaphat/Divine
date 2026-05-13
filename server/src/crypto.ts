@@ -35,8 +35,13 @@ function getCipherKey(): Buffer {
   }
 
   if (!_encryptionKeySource) {
-    const dbKey = getCredential('ENCRYPTION_KEY');
-    const rawKey = dbKey || config.encryption.key;
+    let dbKey: string | null = null;
+    try {
+      dbKey = getCredential('ENCRYPTION_KEY');
+    } catch {
+      // DB not initialized yet - use config key as fallback
+    }
+    const rawKey = dbKey || config.encryption?.key;
     
     if (!rawKey && config.security.requireEncryptionKey) {
       throw new EncryptionError(

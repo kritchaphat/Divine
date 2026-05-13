@@ -1505,6 +1505,14 @@ export class SwarmCoordinator {
     }
   }
 
+  buildLocalSynthesisForBatch(batch: Pick<SwarmBatch, 'objective' | 'assignments'>): string {
+    return this.batchManager.buildLocalSynthesisForBatch(
+      batch as SwarmBatch,
+      (output) => this.sanitizeAssignmentOutput(output),
+      (output) => this.batchManager.extractLaneHighlights(output, (o) => this.sanitizeAssignmentOutput(o)),
+    );
+  }
+
   private shouldUseLocalSynthesis(task: SwarmTask, specialistName: string): boolean {
     if (!SWARM_LOCAL_SYNTHESIS) return false;
     if (specialistName !== getRootAdminSpecialistName()) return false;

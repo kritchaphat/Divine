@@ -185,6 +185,7 @@ describe('CircuitBreaker', () => {
     });
 
     it('should implement backoff sequence: 10s → 20s → 40s → 80s → 120s', () => {
+      vi.useFakeTimers();
       const toolName = 'sequence-tool';
       const baseTime = Date.now();
 
@@ -212,6 +213,7 @@ describe('CircuitBreaker', () => {
       // But capped at max
       expect(backoffSequence[6]).toBeLessThanOrEqual(CIRCUIT_MAX_MS);
       expect(backoffSequence[7]).toBeLessThanOrEqual(CIRCUIT_MAX_MS);
+      vi.useRealTimers();
     });
   });
 

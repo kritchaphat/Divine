@@ -132,7 +132,7 @@ export function getSwarmTimeoutMs(): number {
 export function getVoiceToolBridgeTimeoutMs(): number {
   return parseIntegerSetting(
     'voice_tool_bridge_timeout_ms',
-    90_000,
+    30_000,
     5_000,
     300_000,
     ['LIVE_TOOL_BRIDGE_TIMEOUT_MS'],
@@ -142,7 +142,7 @@ export function getVoiceToolBridgeTimeoutMs(): number {
 export function getVoiceToolBridgeOutputMaxChars(): number {
   return parseIntegerSetting(
     'voice_tool_bridge_output_max_chars',
-    4_000,
+    8_000,
     800,
     40_000,
     ['LIVE_TOOL_BRIDGE_OUTPUT_MAX_CHARS'],
@@ -152,7 +152,7 @@ export function getVoiceToolBridgeOutputMaxChars(): number {
 export function getWebVoiceAgentTimeoutMs(): number {
   return parseIntegerSetting(
     'web_voice_agent_timeout_ms',
-    80_000,
+    45_000,
     20_000,
     300_000,
     ['WEB_VOICE_AGENT_TIMEOUT_MS'],
@@ -160,7 +160,7 @@ export function getWebVoiceAgentTimeoutMs(): number {
 }
 
 export function getWebVoiceMaxTurns(): number {
-  return parseIntegerSetting('web_voice_max_turns', 8, 2, 25, ['WEB_VOICE_MAX_TURNS']);
+  return parseIntegerSetting('web_voice_max_turns', 6, 2, 25, ['WEB_VOICE_MAX_TURNS']);
 }
 
 export function getWebVoiceSkipReviewerGate(): boolean {

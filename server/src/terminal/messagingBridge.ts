@@ -24,7 +24,7 @@ import { resolveJarvisSwarmRequest } from './jarvisSwarmIntent.js';
 import { getRootAdminIdentity } from '../system/rootAdmin.js';
 
 const log = createLogger('MessagingBridge');
-const swarmCoordinator = getSwarmCoordinator();
+const getCoordinator = () => getSwarmCoordinator();
 
 // ── Boss Mode Session State ──
 // Stores which users are currently in a continuous Boss Mode session
@@ -124,7 +124,7 @@ function extractCommand(message: string): string {
 }
 
 async function buildChatOrchestrationPlan(objective: string): Promise<JarvisDelegationTask[]> {
-  const runtimeHealth = swarmCoordinator.getSpecialistRuntimeHealth();
+  const runtimeHealth = getCoordinator().getSpecialistRuntimeHealth();
   const options: JarvisPlannerOptions = await buildRuntimeJarvisPlannerOptions(objective, runtimeHealth);
   return buildJarvisDelegationPlan(objective, options);
 }
@@ -132,7 +132,7 @@ async function buildChatOrchestrationPlan(objective: string): Promise<JarvisDele
 async function waitForBatchCompletion(batchId: string, timeoutMs: number = 12000) {
   const started = Date.now();
   while (Date.now() - started < timeoutMs) {
-    const batch = swarmCoordinator.getBatch(batchId);
+    const batch = getCoordinator().getBatch(batchId);
     if (!batch) return null;
     if (batch.status === 'completed' || batch.status === 'failed' || batch.status === 'partial') {
       return batch;
@@ -144,9 +144,9 @@ async function waitForBatchCompletion(batchId: string, timeoutMs: number = 12000
 
 function getBatchByToken(token?: string) {
   if (token && token !== 'latest') {
-    return swarmCoordinator.getBatch(token);
+    return getCoordinator().getBatch(token);
   }
-  return swarmCoordinator.listBatches(1)[0] || null;
+  return getCoordinator().listBatches(1)[0] || null;
 }
 
 function formatBatchStatus(batch: any): string {
@@ -200,7 +200,7 @@ async function tryHandleJarvisSwarmCommand(
   }
 
   if (/^(?:\/?swarm|multi-agent|ma)\s+list$/i.test(text)) {
-    const recent = swarmCoordinator.listBatches(5);
+    const recent = getCoordinator().listBatches(5);
     if (recent.length === 0) return 'No swarm batch found.';
     return recent
       .map((batch: any, idx: number) => `${idx + 1}. ${batch.id} | ${batch.status} | ${batch.progress.completed}/${batch.progress.total} | ${batch.objective}`)
@@ -222,7 +222,7 @@ async function tryHandleJarvisSwarmCommand(
     replyWithText: async () => '',
   };
 
-  const batch = await swarmCoordinator.orchestrateJarvisTeam(
+  const batch = await getCoordinator().orchestrateJarvisTeam(
     ctx,
     objective,
     await buildChatOrchestrationPlan(objective),

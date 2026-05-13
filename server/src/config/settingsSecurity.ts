@@ -150,6 +150,15 @@ export function resolveProviderApiKey(providerId: string): ProviderApiKeyResolut
     return { key: managedKey, source: 'db' };
   }
 
+  const provider = getProvider(providerId);
+  const envVar = provider?.apiKeyEnvVar;
+  if (envVar) {
+    const envKey = process.env[envVar];
+    if (envKey) {
+      return { key: envKey, source: 'env', envVar };
+    }
+  }
+
   return { key: null, source: 'none' };
 }
 
